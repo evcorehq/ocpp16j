@@ -53,8 +53,8 @@ Whitepaper), built on `ocpp16messages` v1.3.0 and `ocpp16types` v1.2.0.
 
 ## Requirements
 
-- Go **1.26** or later (the minimum in `go.mod`; CI also tests the latest
-  Go release).
+- Go **1.26** or later (the minimum in `go.mod`; CI runs the tests on the
+  latest Go release).
 
 ## Installation
 
