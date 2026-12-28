@@ -269,7 +269,7 @@ target for `FUZZ_TIME`; `make test-bench` runs the benchmarks.
 
 CI runs every level once under the race detector, holds each package to
 90% statement coverage, and checks the level of each test file. The
-Weekly workflow fuzzes and benchmarks.
+Full tests workflow fuzzes and benchmarks.
 
 ### CI
 
@@ -277,7 +277,7 @@ GitHub Actions runs the same workflows as in `ocpp16types` and
 `ocpp16messages`: CI (module hygiene, every test level under the race detector
 with a 90% coverage floor, golangci-lint v2.15.0, go vet also with
 `GOARCH=386` and the test-levels check, docs smoke with markdownlint, API
-diff), Weekly Security, Weekly, Go Report Card and Release.
+diff), Security, Full tests, Go Report Card and Release.
 
 ### Project Structure
 
