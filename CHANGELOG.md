@@ -12,10 +12,12 @@ with the section names of Conventional Changelog. The project follows
 
 - `Parse` checks half of a surrogate pair, such as `"\ud83d"`, for each element.
   The error of a Payload names the MessageType and the `UniqueId` again, so the
-  application can answer the message. Before, it could not.
+  application can answer the message. Before, it could not (section 4.1.2).
+  ([#64](https://github.com/evcorehq/ocpp16j/pull/64))
 - A large number with a fraction in an integer field, such as `4294967296.5`,
   has the ErrorCode TypeConstraintViolation, as a small one does. It was
   PropertyConstraintViolation (section 4.2.3).
+  ([#64](https://github.com/evcorehq/ocpp16j/pull/64))
 
 ### Build System
 
