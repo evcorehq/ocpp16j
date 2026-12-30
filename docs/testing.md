@@ -219,13 +219,13 @@ CI runs the same commands. Run `make check` before pushing.
   asks for 100% of the project and of each patch).
 - Levels: unit and functional, all in the root package. No integration or
   end-to-end tests: the package has no database and no network.
-- Functional tests: `schema_conformance_functional_test.go` reads the 56
+- Functional tests: `schema_conformance_functional_test.go` reads the 78
   official schemas in `testdata/schemas` to check every payload codec, and
   `fuzz_payload_functional_test.go` embeds the fuzz seeds of
   `testdata/seeds/payloads.json`. Every other test is a unit test.
 - Fuzz targets (`fuzz_*_test.go`), one per parser of station input:
   `FuzzParse` (OCPP-J frames), `FuzzDecodePayload` (payload decode of the
-  56 messages), `FuzzNewUniqueId` and `FuzzParseErrorCode`.
+  78 messages), `FuzzNewUniqueId` and `FuzzParseErrorCode`.
 - Benchmarks (`bench_*_test.go`): `Parse` and marshal of Call, CallResult
   and CallError, and `DecodePayload` and `EncodePayload` of Heartbeat,
   BootNotification, MeterValues and SetChargingProfile, the hot paths of

@@ -10,6 +10,9 @@ import (
 	"github.com/evcorehq/ocpp16j"
 )
 
+// encodingSection is the section of the character encoding.
+const encodingSection = "4.1.2"
+
 // specCall is the BootNotification example of section 4.2.1, as printed.
 const specCall = `[2,
   "19223201",
@@ -138,7 +141,32 @@ func TestParse_emptyUniqueId(t *testing.T) {
 func TestParse_invalidJSON(t *testing.T) {
 	t.Parallel()
 
-	checkFieldSection(t, parseErr(t, `[2,"1"`), fieldMessage, "4.1.2")
+	checkFieldSection(t, parseErr(t, `[2,"1"`), fieldMessage, encodingSection)
+}
+
+// Half of a surrogate pair is a fault of one element. The error names the
+// message when its UniqueId is correct, so that the application can answer it.
+func TestParse_halfOfAPair(t *testing.T) {
+	t.Parallel()
+
+	for _, test := range []struct{ data, field string }{
+		{`[2,"1","DataTransfer",{"data":"\ud83d"}]`, "Payload"},
+		{`[3,"1",{"data":"\ud83d"}]`, "Payload"},
+		{`[2,"1","\ud83d",{}]`, "Action"},
+		{`[4,"1","GenericError","\ud83d",{}]`, "ErrorDescription"},
+		{`[4,"1","GenericError","",{"data":"\ud83d"}]`, "ErrorDetails"},
+	} {
+		err := parseErr(t, test.data)
+		checkFieldSection(t, err, test.field, encodingSection)
+
+		id := validationError(t, err).UniqueId
+		if id == nil || id.String() != "1" {
+			t.Errorf("%s: UniqueId = %v, want 1", test.data, id)
+		}
+	}
+
+	err := parseErr(t, `[2,"\ud83d","Heartbeat",{}]`)
+	checkFieldSection(t, err, "UniqueId", encodingSection)
 }
 
 func TestParse_notAnArray(t *testing.T) {
