@@ -48,7 +48,7 @@ libraries and the spec disagree, the spec wins: open an issue.
 
 **Status:** Stable - v1.2.2. It covers OCPP-J 1.6 with errata v1.0 and the
 Payload of all 39 Actions (28 of Edition 2 and 11 of the Security
-Whitepaper), built on `ocpp16messages` v1.3.0 and `ocpp16types` v1.2.0.
+Whitepaper), built on `ocpp16messages` v1.3.2 and `ocpp16types` v1.2.1.
 [CHANGELOG.md](CHANGELOG.md) lists each change.
 
 ## Requirements
