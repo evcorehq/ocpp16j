@@ -267,3 +267,18 @@ func TestParse_callReportsUniqueIdAndAction(t *testing.T) {
 		t.Fatalf("expected two joined errors, got %v", err)
 	}
 }
+
+// The error does not count the elements of a long array.
+func TestParse_manyElements(t *testing.T) {
+	t.Parallel()
+
+	const count = 1000
+
+	err := parseErr(t, "[2"+strings.Repeat(",0", count)+"]")
+	checkFieldSection(t, err, fieldMessage, section421)
+
+	const want = "more than 5 elements"
+	if got := validationError(t, err).Value; got != want {
+		t.Errorf("Value = %q, want %q", got, want)
+	}
+}

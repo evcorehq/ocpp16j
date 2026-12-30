@@ -36,6 +36,9 @@ const (
 	// requiredRule is the first word of the description of a field with
 	// cardinality 1..1 in the tables of chapters 6 and 7.
 	requiredRule = "Required"
+	// filledListRule is the rule of the JSON schema of a list that has at
+	// least one item when it is present.
+	filledListRule = "\"minItems\": 1"
 )
 
 // Field types of OCPP 1.6, as the tables of chapters 6 and 7 write them.
@@ -101,19 +104,42 @@ func (k payloadKind) section() string {
 // noFaults is the count of a decoder with no faults.
 const noFaults = 0
 
-// decoder collects the faults of one Payload.
+// maxFaults is the largest number of faults that an error for one Payload
+// joins. A Payload of 1 MiB can hold 300,000 empty items, and an error for each
+// of them would take hundreds of MiB.
+const maxFaults = 100
+
+// decoder collects the faults of one Payload, up to maxFaults.
 type decoder struct {
 	errs []error
+	// faults is the number of all faults, also of those that errs leaves
+	// out.
+	faults int
+}
+
+// newDecoder returns a decoder without a fault.
+func newDecoder() *decoder {
+	return &decoder{errs: nil, faults: noFaults}
 }
 
 // add records a fault.
 func (d *decoder) add(err *PayloadError) {
-	d.errs = append(d.errs, err)
+	d.faults++
+
+	if len(d.errs) < maxFaults {
+		d.errs = append(d.errs, err)
+	}
 }
 
 // count returns the number of faults so far.
 func (d *decoder) count() int {
-	return len(d.errs)
+	return d.faults
+}
+
+// isFull tells that the error has room for no other fault, so the rest of a
+// list does not need to be read.
+func (d *decoder) isFull() bool {
+	return d.faults >= maxFaults
 }
 
 // err returns the faults joined, or nil.
@@ -319,6 +345,10 @@ func (obj *object) take(name string) (json.RawMessage, bool) {
 // does not define (errata v1.0, item 3.1), in the order of their names.
 func (obj *object) finish() {
 	for _, name := range slices.Sorted(maps.Keys(obj.fields)) {
+		if obj.dec.isFull() {
+			return
+		}
+
 		obj.dec.fault(
 			ErrorCodeFormationViolation,
 			joinPath(obj.path, name),
@@ -432,16 +462,49 @@ func fromText[T any](
 }
 
 // integer reads a field of type integer: a JSON number with no fraction
-// and no exponent. A number out of the range of [types.Integer] is a
-// PropertyConstraintViolation.
+// and no exponent, as the draft-04 schemas of the core messages define it. A
+// number out of the range of [types.Integer] is a PropertyConstraintViolation.
 func integer(
 	obj *object,
 	path string,
 	raw json.RawMessage,
 ) (types.Integer, bool) {
-	number, parseErr := strconv.ParseInt(
-		string(raw), decimalBase, integerBits,
-	)
+	return parseInteger(obj, path, raw, string(raw))
+}
+
+// wholeNumber reads a field of type integer of a message of the Security
+// Whitepaper. Its schemas are draft-06, where a number with a zero fractional
+// part, such as 5.0 or 5e0, is an integer too.
+func wholeNumber(
+	obj *object,
+	path string,
+	raw json.RawMessage,
+) (types.Integer, bool) {
+	text := string(raw)
+
+	if first := raw[firstByte]; first == minus || isDigit(first) {
+		if whole, isWhole := integerText(text); isWhole {
+			text = whole
+		}
+	}
+
+	return parseInteger(obj, path, raw, text)
+}
+
+// isDigit tells whether char is a decimal digit.
+func isDigit(char byte) bool {
+	return char >= '0' && char <= '9'
+}
+
+// parseInteger returns the integer in text. raw is the JSON value as received,
+// for the faults.
+func parseInteger(
+	obj *object,
+	path string,
+	raw json.RawMessage,
+	text string,
+) (types.Integer, bool) {
+	number, parseErr := strconv.ParseInt(text, decimalBase, integerBits)
 	if parseErr != nil && !errors.Is(parseErr, strconv.ErrRange) {
 		obj.dec.typeFault(path, string(raw), typeInteger, obj.section)
 
@@ -482,15 +545,53 @@ func list[T any](ocppType string, item valueParser[T]) valueParser[[]T] {
 			return nil, false
 		}
 
-		before := obj.dec.count()
-		values := make([]T, len(items))
+		return listItems(obj, path, items, item)
+	}
+}
 
-		for index, itemRaw := range items {
-			values[index], _ = item(obj, indexPath(path, index), itemRaw)
+// filledList is list for a field whose schema has "minItems": 1. An empty list
+// is an OccurenceConstraintViolation.
+func filledList[T any](ocppType string, item valueParser[T]) valueParser[[]T] {
+	parse := list(ocppType, item)
+
+	return func(obj *object, path string, raw json.RawMessage) ([]T, bool) {
+		values, isList := parse(obj, path, raw)
+		if isList && len(values) == emptyLength {
+			obj.dec.fault(
+				ErrorCodeOccurenceConstraintViolation,
+				path, string(raw), filledListRule, obj.section,
+			)
+
+			return nil, false
 		}
 
-		return values, obj.dec.count() == before
+		return values, isList
 	}
+}
+
+// listItems reads the items of the list at path of obj with item. It stops when
+// the error has room for no other fault.
+func listItems[T any](
+	obj *object,
+	path string,
+	items []json.RawMessage,
+	item valueParser[T],
+) ([]T, bool) {
+	before := obj.dec.count()
+	// The values take much more memory than their JSON text, so a long list
+	// of empty items gets no room before its items are read.
+	values := make([]T, emptyLength, min(len(items), maxFaults))
+
+	for index, raw := range items {
+		if obj.dec.isFull() {
+			return nil, false
+		}
+
+		value, _ := item(obj, indexPath(path, index), raw)
+		values = append(values, value)
+	}
+
+	return values, obj.dec.count() == before
 }
 
 // ciString20, ciString25, ciString50, ciString255 and ciString500 read
@@ -557,7 +658,7 @@ func decimal(
 	var number json.Number
 
 	first := raw[firstByte]
-	isNumber := first == minus || (first >= '0' && first <= '9')
+	isNumber := first == minus || isDigit(first)
 
 	if !isNumber || json.Unmarshal(raw, &number) != nil {
 		obj.dec.typeFault(path, string(raw), typeDecimal, obj.section)

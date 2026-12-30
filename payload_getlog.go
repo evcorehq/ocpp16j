@@ -47,9 +47,9 @@ func decodeGetLog(
 							types.ParseLogEnumType,
 						),
 					),
-					RequestId:     required(obj, "requestId", integer),
-					Retries:       optional(obj, "retries", integer),
-					RetryInterval: optional(obj, "retryInterval", integer),
+					RequestId:     required(obj, "requestId", wholeNumber),
+					Retries:       optional(obj, "retries", wholeNumber),
+					RetryInterval: optional(obj, "retryInterval", wholeNumber),
 					Log:           required(obj, "log", logParameters),
 				}
 			},

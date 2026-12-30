@@ -8,6 +8,21 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### Bug Fixes
+
+- The error of `DecodePayload` joins at most 100 faults, and `Parse` keeps no
+  more elements than a message can have. One frame of 1 MiB could take hundreds
+  of MiB of memory.
+- Half of a surrogate pair, such as `"\ud800"`, is not valid JSON text. It was
+  read as U+FFFD, so the answer to a CALL had another UniqueId (section 4.1.4).
+- `EncodePayload` refuses a text that is not UTF-8, such as the data of
+  DataTransfer.req (section 4.1.2). It sent U+FFFD in place of each wrong byte.
+- `DecodePayload` accepts a whole number such as `5.0` for an integer of the
+  messages of the Security Whitepaper. Their JSON schemas are draft-06.
+- `DecodePayload` refuses an empty certificateHashData list in
+  GetInstalledCertificateIds.conf, as its JSON schema does: an
+  OccurenceConstraintViolation.
+
 ### Build System
 
 - `scripts/release.sh` stops when the Full tests workflow did not pass for the

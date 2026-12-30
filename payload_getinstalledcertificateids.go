@@ -63,7 +63,9 @@ func decodeGetInstalledCertificateIDs(
 					),
 					CertificateHashData: valueOrNil(optional(
 						obj, "certificateHashData",
-						list("CertificateHashDataType", certificateHashData),
+						filledList(
+							"CertificateHashDataType", certificateHashData,
+						),
 					)),
 				}
 			},

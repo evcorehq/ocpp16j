@@ -2,6 +2,9 @@ package ocpp16j
 
 import (
 	"encoding/json"
+	"reflect"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/evcorehq/ocpp16messages/authorize"
 	"github.com/evcorehq/ocpp16messages/bootnotification"
@@ -158,6 +161,10 @@ type Payload interface {
 //     fraction and no exponent for an integer; a number for a decimal; true
 //     or false for a boolean; an object for a class; an array for a list.
 //     null is not a value of any field type.
+//   - An integer of a message of the Security Whitepaper can have a zero
+//     fractional part, such as 5.0 or 5e0. The JSON schemas of these messages
+//     are draft-06, where it is an integer; the others are draft-04.
+//   - A certificateHashData list has at least one item (its JSON schema).
 //   - A decimal with an exponent, such as 1.5e1, is read in decimal
 //     notation, 15, because JSON allows an exponent and decimal notation
 //     does not.
@@ -166,8 +173,8 @@ type Payload interface {
 //     v1.0, item 2.1).
 //
 // It returns one error that joins a [*PayloadError] for each field that
-// breaks a rule. Each one names the ErrorCode of Table 7 for the fault and
-// wraps [ErrInvalidMessage].
+// breaks a rule, up to 100 of them. Each one names the ErrorCode of Table 7 for
+// the fault and wraps [ErrInvalidMessage].
 //
 //nolint:ireturn,misspell // P is a message type; errata 2.1 spelling.
 func DecodePayload[P Payload](payload json.RawMessage) (P, error) {
@@ -188,7 +195,9 @@ func DecodePayload[P Payload](payload json.RawMessage) (P, error) {
 // A message built with its constructor always encodes. EncodePayload
 // returns an error that joins a [*PayloadError] for each rule that payload
 // breaks only for a value that no constructor returns, such as the zero
-// value of bootnotification.Conf, whose status is empty.
+// value of bootnotification.Conf, whose status is empty, and for a plain text,
+// such as the data of DataTransfer.req, that is not UTF-8 (OCPP-J 1.6, section
+// 4.1.2).
 func EncodePayload[P Payload](payload P) (json.RawMessage, error) {
 	return encodeValue(payload)
 }
@@ -315,7 +324,7 @@ func decodeInto[F, P any](
 	read func(obj *object) F,
 	build func(F) (P, error),
 ) error {
-	dec := &decoder{errs: nil}
+	dec := newDecoder()
 
 	obj, isObject := openPayload(dec, payload, kind, section)
 	if !isObject {
@@ -361,21 +370,67 @@ func checkBuild(section string, err error) error {
 		return nil
 	}
 
-	dec := &decoder{errs: nil}
+	dec := newDecoder()
 	dec.buildFaults("", sectionName(section), err)
 
 	return dec.err()
 }
 
-// marshalPayload returns the JSON text of value, the JSON form of a
-// message.
-func marshalPayload(value any) (json.RawMessage, error) {
-	data, err := json.Marshal(value)
+// marshalPayload returns the JSON text of form, the JSON form of a message. It
+// returns a FormationViolation for each text that is not UTF-8 (OCPP-J 1.6,
+// section 4.1.2): encoding/json would replace each wrong byte with U+FFFD and
+// so send another text.
+func marshalPayload(form any) (json.RawMessage, error) {
+	dec := newDecoder()
+	checkTexts(dec, "", reflect.ValueOf(form))
+
+	if dec.count() != noFaults {
+		return nil, dec.err()
+	}
+
+	data, err := json.Marshal(form)
 	if err != nil {
 		return nil, invalid(fieldPayload, "", jsonRule, section412)
 	}
 
 	return data, nil
+}
+
+// checkTexts records a fault for each text that is not UTF-8 in form, the JSON
+// form of the field at path. A number, a boolean and a nil have no text.
+func checkTexts(dec *decoder, path string, form reflect.Value) {
+	//nolint:exhaustive // The other kinds have no text.
+	switch form.Kind() {
+	case reflect.String:
+		checkUTF8(dec, path, form.String())
+	case reflect.Pointer:
+		checkTexts(dec, path, form.Elem())
+	case reflect.Slice:
+		for index := range form.Len() {
+			checkTexts(dec, indexPath(path, index), form.Index(index))
+		}
+	case reflect.Struct:
+		checkFields(dec, path, form)
+	default:
+		// The other kinds have no text.
+	}
+}
+
+// checkFields is checkTexts for each field of form, a struct.
+func checkFields(dec *decoder, path string, form reflect.Value) {
+	for field, value := range form.Fields() {
+		name, _, _ := strings.Cut(field.Tag.Get("json"), ",")
+		checkTexts(dec, joinPath(path, name), value)
+	}
+}
+
+// checkUTF8 records a fault if text is not UTF-8.
+func checkUTF8(dec *decoder, path, text string) {
+	if !utf8.ValidString(text) {
+		dec.fault(
+			ErrorCodeFormationViolation, path, text, jsonRule, ojSection412,
+		)
+	}
 }
 
 // emptyPayload is the JSON text of a message with no fields: "we consider

@@ -40,7 +40,7 @@ func decodeExtendedTriggerMessage(
 							types.ParseMessageTriggerEnumType,
 						),
 					),
-					ConnectorId: optional(obj, "connectorId", integer),
+					ConnectorId: optional(obj, "connectorId", wholeNumber),
 				}
 			},
 			etm.NewReq,
