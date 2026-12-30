@@ -40,7 +40,7 @@ func decodeLogStatusNotification(
 							types.ParseUploadLogStatusEnumType,
 						),
 					),
-					RequestId: optional(obj, "requestId", integer),
+					RequestId: optional(obj, "requestId", wholeNumber),
 				}
 			},
 			lsn.NewReq,

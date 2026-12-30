@@ -35,9 +35,9 @@ func decodeSignedUpdateFirmware(
 			target, payload, request, sectionSignedUpdateFirmwareReq,
 			func(obj *object) suf.ReqFields {
 				return suf.ReqFields{
-					Retries:       optional(obj, "retries", integer),
-					RetryInterval: optional(obj, "retryInterval", integer),
-					RequestId:     required(obj, "requestId", integer),
+					Retries:       optional(obj, "retries", wholeNumber),
+					RetryInterval: optional(obj, "retryInterval", wholeNumber),
+					RequestId:     required(obj, "requestId", wholeNumber),
 					Firmware:      required(obj, "firmware", firmware),
 				}
 			},

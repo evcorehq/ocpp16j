@@ -41,7 +41,7 @@ func decodeSignedFirmwareStatusNotification(
 							types.ParseFirmwareStatusEnumType,
 						),
 					),
-					RequestId: optional(obj, "requestId", integer),
+					RequestId: optional(obj, "requestId", wholeNumber),
 				}
 			},
 			sfsn.NewReq,
