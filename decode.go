@@ -504,8 +504,12 @@ func parseInteger(
 	raw json.RawMessage,
 	text string,
 ) (types.Integer, bool) {
+	// ParseInt reports a number out of range before it sees a fraction.
+	isWhole := !strings.ContainsAny(text, fractionMarks)
+
 	number, parseErr := strconv.ParseInt(text, decimalBase, integerBits)
-	if parseErr != nil && !errors.Is(parseErr, strconv.ErrRange) {
+	if !isWhole ||
+		(parseErr != nil && !errors.Is(parseErr, strconv.ErrRange)) {
 		obj.dec.typeFault(path, string(raw), typeInteger, obj.section)
 
 		return types.Integer{}, false

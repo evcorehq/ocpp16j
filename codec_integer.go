@@ -8,6 +8,8 @@ import (
 // More parts of a JSON number (RFC 8259, section 6).
 const (
 	exponentMarks = "eE"
+	// fractionMarks are the marks that a whole number in plain form lacks.
+	fractionMarks = "." + exponentMarks
 	plusMark      = "+"
 	oneDigit      = "1"
 )
@@ -27,10 +29,11 @@ const markLength = 1
 // with no point and no exponent, such as "50" for 5e1 or 5.0e1. It returns
 // false if number has a fraction that is not zero, such as 3.5.
 //
-// The JSON schemas of Part 3 are draft-06, where the type integer means a
-// number with a zero fractional part, so 5.0 and 5e0 are integers too. A
-// whole number with more than maxIntegerDigits digits comes back as a text
-// that strconv.ParseInt reports out of range, without building a long text.
+// The JSON schemas of the Security Whitepaper are draft-06, where the type
+// integer means a number with a zero fractional part, so 5.0 and 5e0 are
+// integers too. A whole number with more than maxIntegerDigits digits comes
+// back as a text that strconv.ParseInt reports out of range, without building
+// a long text.
 func integerText(number string) (string, bool) {
 	sign := ""
 	if unsigned, negative := strings.CutPrefix(number, minusSign); negative {

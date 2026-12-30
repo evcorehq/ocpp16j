@@ -105,6 +105,20 @@ func TestPayload_updateFirmwareIntegers(t *testing.T) {
 	)
 }
 
+// A number with a fraction is not an integer, whatever its size.
+func TestPayload_largeNumberWithFraction(t *testing.T) {
+	t.Parallel()
+
+	for _, retries := range []string{"4294967296.5", "10000000000e1"} {
+		checkPayloadError(
+			t, decodeErr[updatefirmware.Req](t, `{"location":"x",`+
+				`"retries":`+retries+`,`+
+				`"retrieveDate":"2026-12-01T02:00:00Z"}`),
+			fieldRetries, ocpp16j.ErrorCodeTypeConstraintViolation,
+		)
+	}
+}
+
 func TestPayload_getLocalListVersion(t *testing.T) {
 	t.Parallel()
 

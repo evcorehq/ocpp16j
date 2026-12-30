@@ -8,6 +8,15 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### Bug Fixes
+
+- `Parse` checks half of a surrogate pair, such as `"\ud83d"`, for each element.
+  The error of a Payload names the MessageType and the `UniqueId` again, so the
+  application can answer the message. Before, it could not.
+- A large number with a fraction in an integer field, such as `4294967296.5`,
+  has the ErrorCode TypeConstraintViolation, as a small one does. It was
+  PropertyConstraintViolation (section 4.2.3).
+
 ### Build System
 
 - CI keeps the Go modules and the compiled code between runs, and skips its jobs
