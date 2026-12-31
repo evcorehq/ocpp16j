@@ -813,7 +813,9 @@ func schemaNames(t *testing.T) []string {
 	return names
 }
 
-// loadSchema reads the schema with the name.
+// loadSchema reads the schema with the name. The schema of
+// GetCompositeSchedule.conf still has startSchedule, which "must be omitted"
+// there (errata v4.0, item 3.57), so it goes without that field.
 func loadSchema(t *testing.T, name string) *schema {
 	t.Helper()
 
@@ -827,6 +829,11 @@ func loadSchema(t *testing.T, name string) *schema {
 	err = json.Unmarshal(data, &result)
 	if err != nil {
 		t.Fatal(err)
+	}
+
+	if name == "GetCompositeScheduleResponse" {
+		schedule := result.Properties["chargingSchedule"]
+		delete(schedule.Properties, "startSchedule")
 	}
 
 	return resolve(&result, result.Definitions)
