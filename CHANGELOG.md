@@ -26,6 +26,10 @@ with the section names of Conventional Changelog. The project follows
   item 3.57). Earlier versions accepted it. The rule is the one of
   `ocpp16messages`.
   ([#67](https://github.com/evcorehq/ocpp16j/pull/67))
+- `DecodePayload` accepts a dateTime with a leap second, such as
+  `2016-12-31T23:59:60Z` (RFC 3339, section 5.7), and one with more than 9
+  digits in the fraction of a second (ISO 8601, section 3.15). The rules are the
+  ones of `ocpp16types` v1.2.2.
 
 ### Build System
 
