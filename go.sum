@@ -1,4 +1,4 @@
-github.com/evcorehq/ocpp16messages v1.3.3-0.20261231140238-b0d9a41e1959 h1:VlzLNuEz23Xsya/YPotRJiYn56idHfNkEYHzxX05sKY=
-github.com/evcorehq/ocpp16messages v1.3.3-0.20261231140238-b0d9a41e1959/go.mod h1:Cc/hUcK+WlazZKgxEJYijISXFCMwA+XYd3zzt8nihQ0=
-github.com/evcorehq/ocpp16types v1.2.1 h1:z7t2VfsaWPYcxXLaRMTzYX0qp2jEh45gKf9uQplAxYQ=
-github.com/evcorehq/ocpp16types v1.2.1/go.mod h1:cLktvs0djJfvocNf6Wvh1k64V5xzHIuKf6L0bbjYc2Q=
+github.com/evcorehq/ocpp16messages v1.3.3 h1:cKD6Ss9viuFiRJMP1dj+gEnvxtG53OiBu3Oc3vSP1IA=
+github.com/evcorehq/ocpp16messages v1.3.3/go.mod h1:yYbTs1o5keT9zfUD31NR2jIBqM92fM/77isxIvtE884=
+github.com/evcorehq/ocpp16types v1.2.2 h1:nz/tQQ3JbFx78bRpcm53UAlnO4hVls3BSh7jxRB1peU=
+github.com/evcorehq/ocpp16types v1.2.2/go.mod h1:cLktvs0djJfvocNf6Wvh1k64V5xzHIuKf6L0bbjYc2Q=
