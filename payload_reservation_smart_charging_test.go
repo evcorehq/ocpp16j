@@ -25,6 +25,13 @@ const (
 		`"chargingSchedulePeriod":[{"startPeriod":0,"limit":16.5,` +
 		`"numberPhases":3},{"startPeriod":1800,"limit":8}],` +
 		`"minChargingRate":6.1}`
+	// compositeSchedule is a ChargingSchedule with every field that a
+	// GetCompositeSchedule.conf can have: "this field must be omitted" there
+	// (errata v4.0, item 3.57, startSchedule).
+	compositeSchedule = `{"duration":3600,"chargingRateUnit":"A",` +
+		`"chargingSchedulePeriod":[{"startPeriod":0,"limit":16.5,` +
+		`"numberPhases":3},{"startPeriod":1800,"limit":8}],` +
+		`"minChargingRate":6.1}`
 	// chargingScheduleShort is a ChargingSchedule with the required
 	// fields only.
 	chargingScheduleShort = `{"chargingRateUnit":"W",` +
@@ -53,7 +60,7 @@ const (
 		`"chargingRateUnit":"W"}`
 	getCompositeScheduleConf = `{"status":"Accepted","connectorId":1,` +
 		`"scheduleStart":"2026-12-01T00:00:00Z","chargingSchedule":` +
-		chargingScheduleFull + `}`
+		compositeSchedule + `}`
 	triggerMessageReq = `{"requestedMessage":"MeterValues",` +
 		`"connectorId":1}`
 	// fieldPeriod is the first ChargingSchedulePeriod of a
@@ -183,6 +190,12 @@ func TestPayload_getCompositeSchedule(t *testing.T) {
 	roundTrip[getcompositeschedule.Conf](t, getCompositeScheduleConf)
 	roundTrip[getcompositeschedule.Conf](t, `{"status":"Rejected"}`)
 
+	checkPayloadError(
+		t, decodeErr[getcompositeschedule.Conf](t, `{"status":"Accepted",`+
+			`"chargingSchedule":`+chargingScheduleFull+`}`),
+		"chargingSchedule.startSchedule",
+		ocpp16j.ErrorCodePropertyConstraintViolation,
+	)
 	checkPayloadError(
 		t, decodeErr[getcompositeschedule.Conf](t, `{"status":"Accepted",`+
 			`"chargingSchedule":{"chargingRateUnit":"A",`+

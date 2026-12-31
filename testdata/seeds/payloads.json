@@ -26,7 +26,7 @@
   "FirmwareStatusNotification": [{"status":"Downloaded"}],
   "FirmwareStatusNotificationResponse": [{}],
   "GetCompositeSchedule": [{"chargingRateUnit":"A","connectorId":1,"duration":1}, {"connectorId":1,"duration":1}],
-  "GetCompositeScheduleResponse": [{"chargingSchedule":{"chargingRateUnit":"A","chargingSchedulePeriod":[{"limit":1,"numberPhases":1,"startPeriod":0}],"duration":1,"minChargingRate":1,"startSchedule":"2026-11-30T12:00:00Z"},"connectorId":1,"scheduleStart":"2026-11-30T12:00:00Z","status":"Accepted"}, {"status":"Accepted"}],
+  "GetCompositeScheduleResponse": [{"chargingSchedule":{"chargingRateUnit":"A","chargingSchedulePeriod":[{"limit":1,"numberPhases":1,"startPeriod":0}],"duration":1,"minChargingRate":1},"connectorId":1,"scheduleStart":"2026-11-30T12:00:00Z","status":"Accepted"}, {"status":"Accepted"}],
   "GetConfiguration": [{"key":["x"]}, {}],
   "GetConfigurationResponse": [{"configurationKey":[{"key":"x","readonly":true,"value":"x"}],"unknownKey":["x"]}, {}],
   "GetDiagnostics": [{"location":"x","retries":1,"retryInterval":1,"startTime":"2026-11-30T12:00:00Z","stopTime":"2026-11-30T12:00:00Z"}, {"location":"x"}],
