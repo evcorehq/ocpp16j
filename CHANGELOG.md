@@ -8,6 +8,8 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-31
+
 ### Bug Fixes
 
 - `Parse` checks half of a surrogate pair, such as `"\ud83d"`, for each element.
@@ -24,6 +26,11 @@ with the section names of Conventional Changelog. The project follows
   item 3.57). Earlier versions accepted it. The rule is the one of
   `ocpp16messages`.
   ([#67](https://github.com/evcorehq/ocpp16j/pull/67))
+- `DecodePayload` accepts a dateTime with a leap second, such as
+  `2016-12-31T23:59:60Z`, and one with more than 9 digits in the fraction of a
+  second (OCPP 1.6, section 3.15; RFC 3339, section 5.7). The rules are the ones
+  of `ocpp16types` v1.2.2.
+  ([#68](https://github.com/evcorehq/ocpp16j/pull/68))
 
 ### Build System
 
@@ -311,7 +318,8 @@ below says how to upgrade.
 
 - First release.
 
-[Unreleased]: https://github.com/evcorehq/ocpp16j/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/evcorehq/ocpp16j/compare/v1.2.3...HEAD
+[1.2.3]: https://github.com/evcorehq/ocpp16j/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/evcorehq/ocpp16j/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/evcorehq/ocpp16j/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/evcorehq/ocpp16j/compare/v1.1.0...v1.2.0
