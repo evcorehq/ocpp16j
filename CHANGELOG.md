@@ -21,7 +21,9 @@ with the section names of Conventional Changelog. The project follows
 
 - A GetCompositeSchedule.conf with `startSchedule` has the ErrorCode
   PropertyConstraintViolation: "this field must be omitted" there (errata v4.0,
-  item 3.57). The rule is the one of `ocpp16messages`.
+  item 3.57). Earlier versions accepted it. The rule is the one of
+  `ocpp16messages`.
+  ([#67](https://github.com/evcorehq/ocpp16j/pull/67))
 
 ### Build System
 

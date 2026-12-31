@@ -50,7 +50,10 @@ type PayloadError struct {
 	// whole Payload.
 	Field string
 	// Value is the rejected JSON value, exactly as received and with no
-	// length limit. It is empty when the field is missing.
+	// length limit. It is empty when the field is missing. For a rule that a
+	// message has about one of its fields, such as the startSchedule of a
+	// GetCompositeSchedule.conf, it is the text of the value as ocpp16types
+	// writes it, without quotes.
 	//
 	// Error does not include Value, for the reason given at
 	// [ValidationError].
