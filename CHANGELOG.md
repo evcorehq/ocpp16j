@@ -8,6 +8,12 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### Bug Fixes
+
+- A JSON number that is zero with a large exponent, such as `0e500`, is
+  accepted as 0. Before, the codec refused it.
+  ([#69](https://github.com/evcorehq/ocpp16j/pull/69))
+
 ## [1.2.3] - 2026-12-31
 
 ### Bug Fixes
