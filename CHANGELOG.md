@@ -8,6 +8,13 @@ with the section names of Conventional Changelog. The project follows
 
 ## [Unreleased]
 
+### Bug Fixes
+
+- `DecodePayload` accepts a zero with a large exponent, such as `0e500`, as 0 in
+  a field of the type decimal, such as `limit` (section 7.14). Before, it refused
+  it.
+  ([#69](https://github.com/evcorehq/ocpp16j/pull/69))
+
 ## [1.2.3] - 2026-12-31
 
 ### Bug Fixes
